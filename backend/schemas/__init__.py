@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class CardResponse(BaseModel):
@@ -75,6 +75,7 @@ class OpenPackResponse(BaseModel):
     set_id: int
     seed: str
     cards: list[OpenedCardResponse]
+    currency: int
 
 
 class BuyPackResponse(BaseModel):
@@ -133,3 +134,31 @@ class OpeningHistoryResponse(BaseModel):
 class FavoriteRequest(BaseModel):
     card_id: int
     is_favorite: bool
+
+
+class RegisterRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=64)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    email: str
+    starting_balance: int
+    current_balance: int
+    created_at: datetime
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserResponse

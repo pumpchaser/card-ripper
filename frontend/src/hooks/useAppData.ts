@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 
+import { useAuth } from '@/contexts/AuthContext'
 import { api } from '@/services/api'
 import type { CardSet, CollectionStats } from '@/types'
 
@@ -12,12 +13,14 @@ interface UseAppDataResult {
 }
 
 export function useAppData(): UseAppDataResult {
+  const { token, refreshUser } = useAuth()
   const [sets, setSets] = useState<CardSet[]>([])
   const [stats, setStats] = useState<CollectionStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
+    if (!token) return
     setLoading(true)
     setError(null)
     try {
@@ -27,12 +30,13 @@ export function useAppData(): UseAppDataResult {
       ])
       setSets(setsData)
       setStats(statsData)
+      await refreshUser()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [token, refreshUser])
 
   useEffect(() => {
     void refresh()

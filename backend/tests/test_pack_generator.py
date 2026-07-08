@@ -6,6 +6,7 @@ from database.session import Base
 from models.entities import CardSet, Inventory, User
 from services.data_loader import import_card_set
 from services.pack_generator import PackGeneratorService, PackOpeningService
+from services.passwords import hash_password
 
 
 @pytest.fixture()
@@ -19,7 +20,14 @@ def db_session():
 
 def seed_inferno_set(db_session):
     import_card_set(db_session, "inferno-legends")
-    user = User(id=1, username="test", currency=1000)
+    user = User(
+        id=1,
+        username="test",
+        email="test@example.com",
+        password_hash=hash_password("password123"),
+        starting_balance=1000,
+        current_balance=1000,
+    )
     db_session.add(user)
     card_set = db_session.query(CardSet).filter(CardSet.slug == "inferno-legends").first()
     db_session.add(Inventory(user_id=1, set_id=card_set.id, pack_count=5))

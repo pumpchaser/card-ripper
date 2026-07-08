@@ -58,7 +58,7 @@ export function HomePage() {
   }
 
   return (
-    <Layout currency={stats?.currency}>
+    <Layout>
       <div className="px-4 sm:px-8 py-6 max-w-6xl mx-auto">
         {/* Title banner */}
         <motion.div

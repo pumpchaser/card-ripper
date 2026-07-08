@@ -9,7 +9,7 @@ import { useCollection } from '@/hooks/useCollection'
 import type { FilterOption, SortOption } from '@/types'
 
 export function CollectionPage() {
-  const { sets, stats } = useAppData()
+  const { sets } = useAppData()
   const [selectedSetId, setSelectedSetId] = useState<number | null>(null)
 
   useEffect(() => {
@@ -49,7 +49,7 @@ export function CollectionPage() {
   ]
 
   return (
-    <Layout currency={stats?.currency}>
+    <Layout>
       <div className="px-4 sm:px-8 py-6 max-w-7xl mx-auto">
         {/* Title */}
         <motion.div

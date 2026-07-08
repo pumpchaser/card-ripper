@@ -1,3 +1,18 @@
+export interface User {
+  id: number
+  username: string
+  email: string
+  starting_balance: number
+  current_balance: number
+  created_at: string
+}
+
+export interface AuthResponse {
+  access_token: string
+  token_type: string
+  user: User
+}
+
 export interface Card {
   id: number
   set_id: number
@@ -47,6 +62,7 @@ export interface OpenPackResponse {
   set_id: number
   seed: string
   cards: OpenedCard[]
+  currency: number
 }
 
 export interface CollectionResponse {

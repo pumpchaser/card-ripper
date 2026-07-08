@@ -1,17 +1,13 @@
 from __future__ import annotations
 
-from __future__ import annotations
-
 import json
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
-from config.settings import CARD_DATA_DIR, PACK_CONFIG_DIR, get_settings
-from models.entities import Card, CardSet, PackConfiguration, User
+from config.settings import CARD_DATA_DIR, PACK_CONFIG_DIR
+from models.entities import Card, CardSet, PackConfiguration
 from schemas import PackSlotConfig
-
-settings = get_settings()
 
 
 def load_json_file(path: Path) -> dict:
@@ -103,16 +99,3 @@ def import_all_sets(db: Session) -> list[CardSet]:
         imported.append(import_card_set(db, card_file.stem))
     return imported
 
-
-def ensure_default_user(db: Session) -> User:
-    user = db.query(User).filter(User.id == settings.default_user_id).first()
-    if user is None:
-        user = User(
-            id=settings.default_user_id,
-            username="demo",
-            currency=settings.default_currency,
-        )
-        db.add(user)
-        db.commit()
-        db.refresh(user)
-    return user

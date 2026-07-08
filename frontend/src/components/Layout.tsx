@@ -1,12 +1,11 @@
 import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 
-import { CoinDisplay } from '@/components/CoinDisplay'
 import { GameBackground } from '@/components/GameBackground'
+import { UserMenu } from '@/components/UserMenu'
 
 interface LayoutProps {
   children: React.ReactNode
-  currency?: number
   cinematic?: boolean
 }
 
@@ -15,7 +14,7 @@ const NAV_ITEMS = [
   { path: '/collection', label: 'Collection', icon: '📖' },
 ]
 
-export function Layout({ children, currency, cinematic = false }: LayoutProps) {
+export function Layout({ children, cinematic = false }: LayoutProps) {
   const location = useLocation()
 
   return (
@@ -67,7 +66,7 @@ export function Layout({ children, currency, cinematic = false }: LayoutProps) {
             </nav>
 
             {/* Currency */}
-            {currency !== undefined && <CoinDisplay amount={currency} />}
+            <UserMenu />
           </div>
 
           {/* Ornate divider */}

@@ -16,9 +16,11 @@ class Settings(BaseSettings):
     )
 
     database_url: str = f"sqlite:///{BASE_DIR / 'cardripper.db'}"
-    default_user_id: int = 1
-    default_currency: int = 1000
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    jwt_secret_key: str = "change-me-in-production-use-a-long-random-secret"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 60 * 24 * 7
+    starting_pack_count: int = 5
 
     @property
     def cors_origin_list(self) -> list[str]:

@@ -90,7 +90,7 @@ class CollectionService:
             )
 
         return {
-            "currency": user.currency,
+            "currency": user.current_balance,
             "total_cards": total_cards,
             "unique_cards": unique_cards,
             "total_packs_owned": int(total_packs or 0),

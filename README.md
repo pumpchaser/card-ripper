@@ -69,18 +69,30 @@ npm run dev
 
 Open http://localhost:5173
 
+## Authentication
+
+The API uses JWT bearer tokens. Register or login to receive a token.
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| POST | `/auth/register` | No | Create account (starts with 5 packs worth of gold) |
+| POST | `/auth/login` | No | Login and receive JWT |
+| GET | `/auth/me` | Yes | Current user profile |
+
+All game endpoints require `Authorization: Bearer <token>`.
+
 ## API Endpoints
 
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/sets` | List booster sets with stats |
-| GET | `/cards` | List cards (optional `set_id`, `rarity` filters) |
-| GET | `/collection` | User collection with owned cards |
-| GET | `/collection/stats` | Dashboard stats |
-| POST | `/open-pack` | Open a pack (server generates cards) |
-| POST | `/buy-pack` | Purchase packs with currency |
-| GET | `/history` | Pack opening history |
-| POST | `/collection/favorite` | Toggle card favorite |
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| GET | `/sets` | Yes | List booster sets with stats |
+| GET | `/cards` | Yes | List cards (optional `set_id`, `rarity` filters) |
+| GET | `/collection` | Yes | User collection with owned cards |
+| GET | `/collection/stats` | Yes | Dashboard stats |
+| POST | `/open-pack` | Yes | Open a pack (uses inventory or deducts currency) |
+| POST | `/buy-pack` | Yes | Purchase packs with currency |
+| GET | `/history` | Yes | Pack opening history |
+| POST | `/collection/favorite` | Yes | Toggle card favorite |
 
 ## Adding a New Card Set
 
@@ -118,8 +130,17 @@ No application code changes required.
 ```bash
 cd backend
 source .venv/bin/activate
-pytest tests/ -v    # 13 tests — RNG, pack engine, API
+pytest tests/ -v    # 24 tests — auth, RNG, pack engine, API
 ```
+
+## Database Migrations
+
+Alembic migrations live in `backend/alembic/versions/`:
+
+- `001_initial_schema.py` — baseline users/sets tables
+- `002_user_authentication.py` — adds email, password_hash, starting_balance; migrates `currency` → `current_balance`
+
+Migrations run automatically on API startup. Existing SQLite databases are upgraded in-place without data loss (legacy demo users without passwords are removed).
 
 ## Future Expansion
 

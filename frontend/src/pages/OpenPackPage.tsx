@@ -14,7 +14,7 @@ interface OpenPackPageProps {
 }
 
 export function OpenPackPage({ setId }: OpenPackPageProps) {
-  const { sets, stats, refresh } = useAppData()
+  const { sets, refresh } = useAppData()
   const [openedCards, setOpenedCards] = useState<OpenedCard[] | null>(null)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -41,7 +41,7 @@ export function OpenPackPage({ setId }: OpenPackPageProps) {
 
   if (!currentSet) {
     return (
-      <Layout currency={stats?.currency} cinematic>
+      <Layout cinematic>
         <div className="flex items-center justify-center h-full">
           <motion.div
             className="w-12 h-12 rounded-full"
@@ -55,7 +55,7 @@ export function OpenPackPage({ setId }: OpenPackPageProps) {
   }
 
   return (
-    <Layout currency={stats?.currency} cinematic={!openedCards}>
+    <Layout cinematic={!openedCards}>
       <div className="h-full flex flex-col items-center justify-center px-4 relative">
         {/* Back button */}
         {!openedCards && (

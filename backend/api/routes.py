@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session, joinedload
 
-from config.settings import get_settings
+from api.deps import get_current_user
 from database.session import get_db
 from models.entities import Card, CardSet, Inventory, OpeningHistory, OpeningHistoryCard, User
 from schemas import (
@@ -25,19 +25,17 @@ from schemas import (
     SetSummaryResponse,
 )
 from services.collection_service import CollectionService
-from services.pack_generator import PackOpeningService
+from services.pack_service import PackService
 
 router = APIRouter()
-settings = get_settings()
-
-
-def get_user_id() -> int:
-    return settings.default_user_id
 
 
 @router.get("/sets", response_model=list[SetSummaryResponse])
-def list_sets(db: Session = Depends(get_db), user_id: int = Depends(get_user_id)) -> list[SetSummaryResponse]:
-    stats = CollectionService(db).get_stats(user_id)
+def list_sets(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> list[SetSummaryResponse]:
+    stats = CollectionService(db).get_stats(current_user.id)
     return [
         SetSummaryResponse(
             **CardSetResponse.model_validate(item["set"]).model_dump(),
@@ -54,6 +52,7 @@ def list_cards(
     set_id: Optional[int] = Query(default=None),
     rarity: Optional[str] = Query(default=None),
     db: Session = Depends(get_db),
+    _: User = Depends(get_current_user),
 ) -> list[CardResponse]:
     query = db.query(Card)
     if set_id is not None:
@@ -68,21 +67,25 @@ def list_cards(
 def get_collection(
     set_id: Optional[int] = Query(default=None),
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_user_id),
+    current_user: User = Depends(get_current_user),
 ) -> CollectionResponse:
     service = CollectionService(db)
-    stats = service.get_stats(user_id)
-    owned_cards = service.get_collection_cards(user_id, set_id)
+    stats = service.get_stats(current_user.id)
+    owned_cards = service.get_collection_cards(current_user.id, set_id)
 
     completion = 0.0
     if set_id is not None:
-        completion = service.update_completion(user_id, set_id)
+        completion = service.update_completion(current_user.id, set_id)
     elif stats["sets"]:
         completion = sum(item["completion_percentage"] for item in stats["sets"]) / len(stats["sets"])
 
     packs_owned = 0
     if set_id is not None:
-        inventory = db.query(Inventory).filter(Inventory.user_id == user_id, Inventory.set_id == set_id).first()
+        inventory = (
+            db.query(Inventory)
+            .filter(Inventory.user_id == current_user.id, Inventory.set_id == set_id)
+            .first()
+        )
         packs_owned = inventory.pack_count if inventory else 0
     else:
         packs_owned = stats["total_packs_owned"]
@@ -99,8 +102,11 @@ def get_collection(
 
 
 @router.get("/collection/stats", response_model=CollectionStatsResponse)
-def get_collection_stats(db: Session = Depends(get_db), user_id: int = Depends(get_user_id)) -> CollectionStatsResponse:
-    stats = CollectionService(db).get_stats(user_id)
+def get_collection_stats(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> CollectionStatsResponse:
+    stats = CollectionService(db).get_stats(current_user.id)
     return CollectionStatsResponse(
         currency=stats["currency"],
         total_cards=stats["total_cards"],
@@ -122,22 +128,13 @@ def get_collection_stats(db: Session = Depends(get_db), user_id: int = Depends(g
 def open_pack(
     payload: OpenPackRequest,
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_user_id),
+    current_user: User = Depends(get_current_user),
 ) -> OpenPackResponse:
-    inventory = db.query(Inventory).filter(Inventory.user_id == user_id, Inventory.set_id == payload.set_id).first()
-    if inventory is None or inventory.pack_count <= 0:
-        raise HTTPException(status_code=400, detail="No packs available for this set")
-
-    inventory.pack_count -= 1
-
+    pack_service = PackService(db)
     try:
-        opening, results = PackOpeningService(db).open_pack(user_id, payload.set_id, payload.seed)
+        opening, results, balance = pack_service.open_pack(current_user, payload.set_id, payload.seed)
     except ValueError as exc:
-        db.rollback()
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-    CollectionService(db).update_completion(user_id, payload.set_id)
-    db.commit()
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
     cards = [
         OpenedCardResponse(
@@ -154,6 +151,7 @@ def open_pack(
         set_id=payload.set_id,
         seed=opening.seed,
         cards=cards,
+        currency=balance,
     )
 
 
@@ -161,38 +159,19 @@ def open_pack(
 def buy_pack(
     payload: BuyPackRequest,
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_user_id),
+    current_user: User = Depends(get_current_user),
 ) -> BuyPackResponse:
-    if payload.quantity < 1:
-        raise HTTPException(status_code=400, detail="Quantity must be at least 1")
+    pack_service = PackService(db)
+    try:
+        inventory, cost = pack_service.buy_pack(current_user, payload.set_id, payload.quantity)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
-    card_set = db.query(CardSet).filter(CardSet.id == payload.set_id, CardSet.is_active.is_(True)).first()
-    if card_set is None:
-        raise HTTPException(status_code=404, detail="Set not found")
-
-    user = db.query(User).filter(User.id == user_id).first()
-    if user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-
-    cost = card_set.pack_price * payload.quantity
-    if user.currency < cost:
-        raise HTTPException(status_code=400, detail="Insufficient currency")
-
-    inventory = db.query(Inventory).filter(Inventory.user_id == user_id, Inventory.set_id == payload.set_id).first()
-    if inventory is None:
-        inventory = Inventory(user_id=user_id, set_id=payload.set_id, pack_count=0)
-        db.add(inventory)
-
-    user.currency -= cost
-    inventory.pack_count += payload.quantity
-    db.commit()
-    db.refresh(inventory)
-    db.refresh(user)
-
+    db.refresh(current_user)
     return BuyPackResponse(
         set_id=payload.set_id,
         packs_owned=inventory.pack_count,
-        currency=user.currency,
+        currency=current_user.current_balance,
         cost=cost,
     )
 
@@ -202,12 +181,12 @@ def get_history(
     set_id: Optional[int] = Query(default=None),
     limit: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_user_id),
+    current_user: User = Depends(get_current_user),
 ) -> list[OpeningHistoryResponse]:
     query = (
         db.query(OpeningHistory)
         .options(joinedload(OpeningHistory.cards).joinedload(OpeningHistoryCard.card))
-        .filter(OpeningHistory.user_id == user_id)
+        .filter(OpeningHistory.user_id == current_user.id)
         .order_by(OpeningHistory.opened_at.desc())
     )
     if set_id is not None:
@@ -239,10 +218,12 @@ def get_history(
 def toggle_favorite(
     payload: FavoriteRequest,
     db: Session = Depends(get_db),
-    user_id: int = Depends(get_user_id),
+    current_user: User = Depends(get_current_user),
 ) -> OwnedCardResponse:
     try:
-        owned = CollectionService(db).set_favorite(user_id, payload.card_id, payload.is_favorite)
+        owned = CollectionService(db).set_favorite(
+            current_user.id, payload.card_id, payload.is_favorite
+        )
     except ValueError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return OwnedCardResponse.model_validate(owned)
