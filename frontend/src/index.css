@@ -3,33 +3,188 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    @apply h-full overflow-hidden;
+  }
+
   body {
-    @apply bg-abyss-900 text-white font-body antialiased min-h-screen;
-    background-image:
-      radial-gradient(ellipse at 20% 0%, rgba(212, 160, 23, 0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 100%, rgba(139, 101, 8, 0.06) 0%, transparent 50%);
+    @apply bg-tavern-950 text-white font-body antialiased;
+    cursor: default;
+    user-select: none;
+  }
+
+  ::selection {
+    @apply bg-gold-500/30 text-gold-100;
   }
 }
 
 @layer components {
   .gold-text {
-    @apply bg-gradient-to-r from-gold-300 via-gold-400 to-gold-200 bg-clip-text text-transparent;
+    @apply bg-gradient-to-b from-gold-200 via-gold-400 to-gold-600 bg-clip-text text-transparent;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
   }
 
-  .glass-panel {
-    @apply bg-abyss-800/60 backdrop-blur-md border border-gold-500/10 rounded-2xl shadow-card;
+  .title-epic {
+    @apply font-display font-bold tracking-wider uppercase;
+    text-shadow:
+      0 2px 0 #1a0f0a,
+      0 0 30px rgba(240, 192, 64, 0.4);
   }
 
-  .btn-gold {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300
-      bg-gradient-to-r from-gold-600 to-gold-500 text-abyss-900
-      hover:from-gold-500 hover:to-gold-400 hover:shadow-glow
-      active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-none;
+  /* Ornate game panel — Hearthstone-style framed window */
+  .game-panel {
+    @apply relative rounded-lg;
+    background: linear-gradient(180deg, #3d2418 0%, #2d1810 40%, #1a0f0a 100%);
+    box-shadow: 0 0 0 2px #8b6508, 0 0 0 4px #1a0f0a, 0 0 0 6px #b8860b, inset 0 1px 0 rgba(255, 220, 150, 0.1), 0 16px 48px rgba(0, 0, 0, 0.7);
   }
 
-  .btn-outline {
-    @apply px-6 py-3 rounded-xl font-semibold transition-all duration-300
-      border border-gold-500/30 text-gold-300
-      hover:border-gold-400 hover:bg-gold-500/10 active:scale-95;
+  .game-panel::before {
+    content: '';
+    @apply rounded-lg pointer-events-none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 220, 150, 0.06) 0%,
+      transparent 40%,
+      transparent 60%,
+      rgba(0, 0, 0, 0.15) 100%
+    );
+  }
+
+  .game-panel-inner {
+    @apply relative p-5;
+    background: linear-gradient(180deg, rgba(45, 24, 16, 0.9) 0%, rgba(26, 15, 10, 0.95) 100%);
+  }
+
+  /* Chunky raised gold button */
+  .btn-game {
+    @apply relative px-8 py-3 rounded-md font-display font-bold text-sm uppercase tracking-widest
+      transition-all duration-150 cursor-pointer;
+    background: linear-gradient(180deg, #f0c040 0%, #d4a017 40%, #b8860b 100%);
+    color: #1a0f0a;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+    box-shadow: 0 4px 0 #5c4305, 0 6px 16px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-game:hover:not(:disabled) {
+    background: linear-gradient(180deg, #ffe08a 0%, #f0c040 40%, #d4a017 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 0 #5c4305, 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 20px rgba(240, 192, 64, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+
+  .btn-game:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #5c4305, inset 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .btn-game:disabled {
+    @apply opacity-40 cursor-not-allowed;
+    filter: grayscale(0.5);
+  }
+
+  /* Stone secondary button */
+  .btn-stone {
+    @apply relative px-6 py-2.5 rounded-md font-display font-semibold text-xs uppercase tracking-wider
+      transition-all duration-150 cursor-pointer;
+    background: linear-gradient(180deg, #5a5a6a 0%, #3a3a48 50%, #2a2a35 100%);
+    color: #e0d8c8;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    box-shadow: 0 3px 0 #1a1a22, 0 4px 10px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
+  .btn-stone:hover:not(:disabled) {
+    background: linear-gradient(180deg, #6a6a7a 0%, #4a4a58 50%, #3a3a45 100%);
+    transform: translateY(-1px);
+  }
+
+  .btn-stone:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #1a1a22, inset 0 2px 4px rgba(0, 0, 0, 0.4);
+  }
+
+  /* Nav icon button */
+  .nav-game-btn {
+    @apply flex flex-col items-center gap-1 px-4 py-2 rounded-lg transition-all duration-200;
+  }
+
+  .nav-game-btn.active {
+    background: linear-gradient(180deg, rgba(212, 160, 23, 0.25) 0%, rgba(139, 101, 8, 0.15) 100%);
+    box-shadow: inset 0 0 12px rgba(240, 192, 64, 0.15), 0 0 0 1px rgba(212, 160, 23, 0.4);
+  }
+
+  .nav-game-btn:not(.active):hover {
+    @apply bg-white/5;
+  }
+
+  /* Coin display */
+  .coin-display {
+    @apply flex items-center gap-2 px-4 py-1.5 rounded-full;
+    background: linear-gradient(180deg, #3d2418 0%, #1a0f0a 100%);
+    box-shadow: 0 0 0 2px #8b6508, inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Card ornate frame */
+  .card-frame {
+    box-shadow: 0 0 0 2px #8b6508, 0 0 0 4px #1a0f0a, 0 0 0 6px #d4a017, 0 8px 24px rgba(0, 0, 0, 0.8);
+  }
+
+  .card-frame-rare {
+    box-shadow: 0 0 0 2px #f0c040, 0 0 0 4px #1a0f0a, 0 0 0 6px #ffe08a, 0 0 20px rgba(240, 192, 64, 0.4), 0 8px 24px rgba(0, 0, 0, 0.8);
+  }
+
+  /* Progress bar — HS style */
+  .progress-hearth {
+    @apply h-3 rounded-full overflow-hidden;
+    background: linear-gradient(180deg, #1a0f0a 0%, #0d0806 100%);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), 0 0 0 1px #5c3d28;
+  }
+
+  .progress-hearth-fill {
+    @apply h-full rounded-full;
+    background: linear-gradient(180deg, #ffe08a 0%, #d4a017 50%, #b8860b 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 8px rgba(240, 192, 64, 0.4);
+  }
+
+  /* Game input */
+  .input-game {
+    @apply px-4 py-2 rounded-md text-sm text-gold-100 placeholder-tavern-500 outline-none;
+    background: linear-gradient(180deg, #1a0f0a 0%, #0d0806 100%);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 0 1px #5c3d28;
+  }
+
+  .input-game:focus {
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6), 0 0 0 1px #d4a017, 0 0 12px rgba(212, 160, 23, 0.2);
+  }
+
+  /* Vignette overlay */
+  .vignette {
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+  }
+
+  /* Scrollable game content area */
+  .game-scroll {
+    @apply overflow-y-auto overflow-x-hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #8b6508 #1a0f0a;
+  }
+
+  .game-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .game-scroll::-webkit-scrollbar-track {
+    background: #1a0f0a;
+  }
+
+  .game-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #d4a017, #8b6508);
+    border-radius: 3px;
   }
 }

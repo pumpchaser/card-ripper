@@ -22,15 +22,15 @@ const sizeClasses = {
   lg: 'w-56 h-80',
 }
 
-const rarityColors: Record<string, string> = {
-  Common: 'from-gray-600 to-gray-800',
-  Uncommon: 'from-green-700 to-green-900',
-  Reverse: 'from-blue-600 to-indigo-800',
-  Rare: 'from-purple-600 to-purple-900',
-  Holo: 'from-cyan-500 to-blue-700',
-  'Ultra Rare': 'from-orange-500 to-red-700',
-  'Secret Rare': 'from-pink-500 to-purple-800',
-  'God Rare': 'from-yellow-400 to-amber-600',
+const rarityGemColors: Record<string, string> = {
+  Common: '#9e9e9e',
+  Uncommon: '#4caf50',
+  Reverse: '#42a5f5',
+  Rare: '#ab47bc',
+  Holo: '#26c6da',
+  'Ultra Rare': '#ff7043',
+  'Secret Rare': '#ec407a',
+  'God Rare': '#ffd54f',
 }
 
 export function TradingCard({
@@ -45,83 +45,169 @@ export function TradingCard({
   onToggleFavorite,
   isMissing,
 }: TradingCardProps) {
-  const isRare = RARE_RARITIES.has(card.rarity) || card.rarity === 'Ultra Rare' || card.rarity === 'Secret Rare' || card.rarity === 'God Rare'
-  const gradient = rarityColors[card.rarity] ?? 'from-gray-600 to-gray-800'
+  const isRare =
+    RARE_RARITIES.has(card.rarity) ||
+    ['Ultra Rare', 'Secret Rare', 'God Rare'].includes(card.rarity)
+  const gemColor = rarityGemColors[card.rarity] ?? '#9e9e9e'
 
   return (
     <motion.div
-      className={`relative ${sizeClasses[size]} cursor-pointer perspective-1000`}
+      className={`relative ${sizeClasses[size]} cursor-pointer`}
       onClick={onClick}
-      whileHover={!faceDown ? { y: -6, scale: 1.02 } : undefined}
+      whileHover={!faceDown && !isMissing ? { y: -8, scale: 1.05 } : undefined}
       layout
+      style={{ perspective: 1000 }}
     >
+      {/* Rare glow aura */}
       {glowing && (
         <motion.div
-          className="absolute -inset-2 rounded-2xl bg-gold-400/30 blur-xl"
-          animate={{ opacity: [0.4, 0.8, 0.4], scale: [0.95, 1.05, 0.95] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
+          className="absolute -inset-4 rounded-2xl"
+          style={{ background: `radial-gradient(circle, ${gemColor}40, transparent 70%)` }}
+          animate={{ opacity: [0.5, 1, 0.5], scale: [0.9, 1.1, 0.9] }}
+          transition={{ duration: 1.2, repeat: Infinity }}
         />
       )}
 
       <motion.div
-        className={`relative w-full h-full rounded-xl overflow-hidden shadow-card border-2 ${
-          isRare ? 'border-gold-400/50' : 'border-gold-500/10'
-        } ${isMissing ? 'opacity-40 grayscale' : ''}`}
+        className={`relative w-full h-full rounded-lg overflow-hidden ${
+          isRare ? 'card-frame-rare' : 'card-frame'
+        } ${isMissing ? 'opacity-30 grayscale' : ''}`}
         animate={{ rotateY: faceDown ? 180 : 0 }}
-        transition={{ duration: 0.6, type: 'spring', stiffness: 200 }}
+        transition={{ duration: 0.6, type: 'spring', stiffness: 180 }}
         style={{ transformStyle: 'preserve-3d' }}
       >
-        {/* Front */}
-        <div
-          className="absolute inset-0 backface-hidden"
-          style={{ backfaceVisibility: 'hidden' }}
-        >
+        {/* Front face */}
+        <div className="absolute inset-0" style={{ backfaceVisibility: 'hidden' }}>
+          {/* Artwork */}
           <img
             src={card.artwork_url}
             alt={card.name}
             className="w-full h-full object-cover"
+            draggable={false}
           />
-          <div className={`absolute inset-0 bg-gradient-to-t ${gradient} opacity-30`} />
-          <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/80 to-transparent">
-            <p className="text-xs font-semibold truncate">{card.name}</p>
-            <div className="flex justify-between items-center">
-              <span className="text-[10px] text-gray-300">{card.number}</span>
-              <span className="text-[10px] text-gold-300 font-medium">{card.rarity}</span>
+
+          {/* Darken edges */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%)',
+            }}
+          />
+
+          {/* Rarity gem (top center) */}
+          <div className="absolute top-1.5 left-1/2 -translate-x-1/2">
+            <div
+              className="w-5 h-5 rounded-full flex items-center justify-center"
+              style={{
+                background: `radial-gradient(circle at 35% 35%, ${gemColor}, ${gemColor}88)`,
+                boxShadow: `0 0 8px ${gemColor}80, inset 0 -1px 2px rgba(0,0,0,0.3)`,
+              }}
+            >
+              <div className="w-2 h-2 rounded-full bg-white/30" />
             </div>
           </div>
-          {showNew && (
-            <div className="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-gold-500 text-abyss-900 text-[10px] font-bold">
-              NEW
+
+          {/* Nameplate */}
+          <div
+            className="absolute bottom-0 left-0 right-0 px-2 py-1.5"
+            style={{
+              background: 'linear-gradient(180deg, transparent, rgba(0,0,0,0.85))',
+            }}
+          >
+            <p className="text-[10px] font-display font-bold text-gold-200 truncate text-center tracking-wide">
+              {card.name}
+            </p>
+            <div className="flex justify-between items-center mt-0.5">
+              <span className="text-[8px] text-tavern-500">{card.number}</span>
+              <span
+                className="text-[8px] font-bold uppercase"
+                style={{ color: gemColor }}
+              >
+                {card.rarity}
+              </span>
             </div>
+          </div>
+
+          {/* NEW badge */}
+          {showNew && (
+            <motion.div
+              className="absolute top-7 right-1 px-1.5 py-0.5 rounded font-display font-bold text-[8px] text-tavern-900"
+              style={{
+                background: 'linear-gradient(180deg, #ffe08a, #d4a017)',
+                boxShadow: '0 0 8px rgba(240,192,64,0.6)',
+              }}
+              animate={{ scale: [1, 1.1, 1] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            >
+              NEW!
+            </motion.div>
           )}
-          {duplicateCount && duplicateCount > 1 && (
-            <div className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-abyss-900/80 text-gold-300 text-[10px] font-bold border border-gold-500/30">
-              ×{duplicateCount}
+
+          {/* Duplicate count */}
+          {duplicateCount !== undefined && duplicateCount > 1 && (
+            <div
+              className="absolute top-7 left-1 w-5 h-5 rounded-full flex items-center justify-center font-display font-bold text-[9px] text-gold-200"
+              style={{
+                background: 'linear-gradient(180deg, #3d2418, #1a0f0a)',
+                boxShadow: '0 0 0 1px #8b6508',
+              }}
+            >
+              {duplicateCount}
             </div>
           )}
         </div>
 
-        {/* Back */}
+        {/* Back face */}
         <div
-          className="absolute inset-0 backface-hidden bg-gradient-to-br from-gold-700 via-gold-600 to-gold-800 flex items-center justify-center"
-          style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
+          className="absolute inset-0 flex items-center justify-center"
+          style={{
+            backfaceVisibility: 'hidden',
+            transform: 'rotateY(180deg)',
+            background: 'linear-gradient(135deg, #5c3d28 0%, #3d2418 30%, #2d1810 60%, #1a0f0a 100%)',
+          }}
         >
-          <div className="w-3/4 h-3/4 rounded-lg border-2 border-gold-300/30 flex items-center justify-center">
-            <span className="font-display text-3xl font-bold text-gold-200/60">CR</span>
+          {/* Ornate card back pattern */}
+          <div
+            className="w-[80%] h-[85%] rounded flex items-center justify-center"
+            style={{
+              background:
+                'repeating-conic-gradient(from 0deg, rgba(212,160,23,0.08) 0deg 30deg, transparent 30deg 60deg)',
+              boxShadow: 'inset 0 0 0 2px rgba(212,160,23,0.3), inset 0 0 20px rgba(0,0,0,0.5)',
+            }}
+          >
+            <div
+              className="w-12 h-12 rounded-full flex items-center justify-center"
+              style={{
+                background: 'radial-gradient(circle at 35% 35%, #f0c040, #8b6508)',
+                boxShadow: '0 0 0 2px #1a0f0a, 0 0 12px rgba(240,192,64,0.3)',
+              }}
+            >
+              <span className="font-display font-bold text-tavern-900 text-lg">CR</span>
+            </div>
           </div>
         </div>
       </motion.div>
 
-      {onToggleFavorite && !faceDown && (
-        <button
-          className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-abyss-800 border border-gold-500/30 flex items-center justify-center text-sm z-10 hover:scale-110 transition-transform"
+      {/* Favorite star */}
+      {onToggleFavorite && !faceDown && !isMissing && (
+        <motion.button
+          className="absolute -top-1 -right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs z-10"
+          style={{
+            background: isFavorite
+              ? 'radial-gradient(circle, #ffe08a, #d4a017)'
+              : 'linear-gradient(180deg, #3d2418, #1a0f0a)',
+            boxShadow: '0 0 0 1px #8b6508, 0 2px 4px rgba(0,0,0,0.5)',
+          }}
           onClick={(e) => {
             e.stopPropagation()
             onToggleFavorite()
           }}
+          whileHover={{ scale: 1.2 }}
+          whileTap={{ scale: 0.9 }}
         >
           {isFavorite ? '★' : '☆'}
-        </button>
+        </motion.button>
       )}
     </motion.div>
   )

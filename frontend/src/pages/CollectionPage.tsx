@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 
+import { GamePanel } from '@/components/GamePanel'
 import { Layout } from '@/components/Layout'
 import { TradingCard } from '@/components/TradingCard'
 import { useAppData } from '@/hooks/useAppData'
@@ -36,11 +37,11 @@ export function CollectionPage() {
     { value: 'number', label: 'Number' },
     { value: 'name', label: 'Name' },
     { value: 'rarity', label: 'Rarity' },
-    { value: 'recent', label: 'Recently Acquired' },
+    { value: 'recent', label: 'Recent' },
   ]
 
   const filterOptions: { value: FilterOption; label: string }[] = [
-    { value: 'all', label: 'All Cards' },
+    { value: 'all', label: 'All' },
     { value: 'owned', label: 'Owned' },
     { value: 'missing', label: 'Missing' },
     { value: 'favorites', label: 'Favorites' },
@@ -49,91 +50,132 @@ export function CollectionPage() {
 
   return (
     <Layout currency={stats?.currency}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="px-4 sm:px-8 py-6 max-w-7xl mx-auto">
+        {/* Title */}
         <motion.div
-          className="text-center mb-8"
+          className="text-center mb-6"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <h2 className="font-display text-4xl font-bold gold-text mb-2">Card Binder</h2>
-          <p className="text-gray-400">
-            {ownedCount}/{totalInSet} collected — {completionPercentage}% complete
+          <h2 className="title-epic text-3xl sm:text-4xl gold-text mb-1">Your Tome</h2>
+          <p className="text-gold-200/40 font-display text-xs uppercase tracking-[0.3em]">
+            {ownedCount} of {totalInSet} collected — {completionPercentage}% complete
           </p>
         </motion.div>
 
-        <div className="glass-panel p-4 mb-6 flex flex-wrap gap-4 items-center justify-between">
-          <div className="flex gap-2 flex-wrap">
-            {sets.map((set) => (
-              <button
-                key={set.id}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                  selectedSetId === set.id
-                    ? 'bg-gold-500/20 text-gold-300 border border-gold-500/30'
-                    : 'text-gray-400 hover:text-gold-300 border border-transparent'
-                }`}
-                onClick={() => setSelectedSetId(set.id)}
-              >
-                {set.name}
-              </button>
-            ))}
-          </div>
+        {/* Set tabs + progress */}
+        <GamePanel className="mb-5">
+          <div className="flex flex-wrap gap-2 items-center justify-between">
+            <div className="flex gap-1 flex-wrap">
+              {sets.map((set) => (
+                <button
+                  key={set.id}
+                  className={`px-4 py-2 rounded font-display text-xs uppercase tracking-wider transition-all ${
+                    selectedSetId === set.id
+                      ? 'text-gold-200'
+                      : 'text-tavern-500 hover:text-gold-400'
+                  }`}
+                  style={
+                    selectedSetId === set.id
+                      ? {
+                          background: 'linear-gradient(180deg, rgba(212,160,23,0.2), rgba(139,101,8,0.1))',
+                          boxShadow: 'inset 0 0 8px rgba(240,192,64,0.1), 0 0 0 1px rgba(212,160,23,0.3)',
+                        }
+                      : undefined
+                  }
+                  onClick={() => setSelectedSetId(set.id)}
+                >
+                  {set.name}
+                </button>
+              ))}
+            </div>
 
-          <div className="h-2 w-48 rounded-full bg-abyss-700 overflow-hidden">
-            <motion.div
-              className="h-full bg-gradient-to-r from-gold-600 to-gold-400"
-              animate={{ width: `${completionPercentage}%` }}
-            />
+            <div className="flex items-center gap-3">
+              <span className="font-display text-xs text-gold-400">{completionPercentage}%</span>
+              <div className="progress-hearth w-36">
+                <motion.div
+                  className="progress-hearth-fill"
+                  animate={{ width: `${completionPercentage}%` }}
+                />
+              </div>
+            </div>
           </div>
-        </div>
+        </GamePanel>
 
-        <div className="glass-panel p-4 mb-6 flex flex-wrap gap-3">
+        {/* Filters */}
+        <div className="flex flex-wrap gap-3 mb-6">
           <input
             type="text"
             placeholder="Search cards..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="flex-1 min-w-[200px] px-4 py-2 rounded-lg bg-abyss-700/50 border border-gold-500/10 text-white placeholder-gray-500 focus:outline-none focus:border-gold-500/30"
+            className="input-game flex-1 min-w-[180px]"
           />
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortOption)}
-            className="px-4 py-2 rounded-lg bg-abyss-700/50 border border-gold-500/10 text-white focus:outline-none"
+            className="input-game"
           >
             {sortOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                Sort: {opt.label}
-              </option>
-            ))}
-          </select>
-          <select
-            value={filter}
-            onChange={(e) => setFilter(e.target.value as FilterOption)}
-            className="px-4 py-2 rounded-lg bg-abyss-700/50 border border-gold-500/10 text-white focus:outline-none"
-          >
-            {filterOptions.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
           </select>
+          <div className="flex gap-1">
+            {filterOptions.map((opt) => (
+              <button
+                key={opt.value}
+                className={`px-3 py-2 rounded text-[10px] font-display uppercase tracking-wider transition-all ${
+                  filter === opt.value
+                    ? 'text-gold-200'
+                    : 'text-tavern-500 hover:text-gold-400'
+                }`}
+                style={
+                  filter === opt.value
+                    ? {
+                        background: 'linear-gradient(180deg, rgba(212,160,23,0.15), rgba(0,0,0,0.2))',
+                        boxShadow: '0 0 0 1px rgba(212,160,23,0.3)',
+                      }
+                    : undefined
+                }
+                onClick={() => setFilter(opt.value)}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
 
+        {/* Card grid — binder layout */}
         {loading ? (
-          <div className="flex justify-center py-20">
+          <div className="flex justify-center py-24">
             <motion.div
-              className="w-10 h-10 border-2 border-gold-500 border-t-transparent rounded-full"
+              className="w-12 h-12 rounded-full"
+              style={{
+                border: '3px solid transparent',
+                borderTopColor: '#d4a017',
+              }}
               animate={{ rotate: 360 }}
               transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
             />
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
-            {filteredCards.map(({ card, owned }) => (
+          <div
+            className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 p-4 rounded-lg"
+            style={{
+              background:
+                'linear-gradient(180deg, rgba(45,24,16,0.4) 0%, rgba(26,15,10,0.6) 100%)',
+              boxShadow: 'inset 0 2px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(139,101,8,0.2)',
+            }}
+          >
+            {filteredCards.map(({ card, owned }, i) => (
               <motion.div
                 key={card.id}
                 layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ delay: Math.min(i * 0.02, 0.5) }}
               >
                 <TradingCard
                   card={card}
@@ -153,7 +195,9 @@ export function CollectionPage() {
         )}
 
         {!loading && filteredCards.length === 0 && (
-          <p className="text-center text-gray-500 py-20">No cards match your filters.</p>
+          <p className="text-center text-tavern-500 font-display text-sm uppercase tracking-widest py-20">
+            No cards found
+          </p>
         )}
       </div>
     </Layout>

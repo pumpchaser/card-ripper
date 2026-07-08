@@ -1,9 +1,10 @@
 import { motion } from 'framer-motion'
 import { useState } from 'react'
 
+import { GameButton } from '@/components/GameButton'
 import { Layout } from '@/components/Layout'
 import { SetCard } from '@/components/SetCard'
-import { StatCard } from '@/components/StatCard'
+import { ResourceOrb } from '@/components/StatCard'
 import { useAppData } from '@/hooks/useAppData'
 import { api } from '@/services/api'
 
@@ -26,12 +27,20 @@ export function HomePage() {
   if (loading) {
     return (
       <Layout>
-        <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="flex flex-col items-center justify-center h-full gap-4">
           <motion.div
-            className="w-12 h-12 border-2 border-gold-500 border-t-transparent rounded-full"
+            className="w-16 h-16 rounded-full"
+            style={{
+              border: '3px solid transparent',
+              borderTopColor: '#d4a017',
+              borderRightColor: '#d4a017',
+            }}
             animate={{ rotate: 360 }}
             transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
           />
+          <p className="font-display text-gold-400/60 text-sm uppercase tracking-widest animate-pulse">
+            Entering the tavern...
+          </p>
         </div>
       </Layout>
     )
@@ -40,11 +49,9 @@ export function HomePage() {
   if (error) {
     return (
       <Layout>
-        <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-          <p className="text-red-400">{error}</p>
-          <button className="btn-outline" onClick={() => void refresh()}>
-            Retry
-          </button>
+        <div className="flex flex-col items-center justify-center h-full gap-6">
+          <p className="text-hearth-red-bright font-display">{error}</p>
+          <GameButton onClick={() => void refresh()}>Try Again</GameButton>
         </div>
       </Layout>
     )
@@ -52,38 +59,45 @@ export function HomePage() {
 
   return (
     <Layout currency={stats?.currency}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="px-4 sm:px-8 py-6 max-w-6xl mx-auto">
+        {/* Title banner */}
         <motion.div
-          className="text-center mb-10"
-          initial={{ opacity: 0, y: -20 }}
+          className="text-center mb-8"
+          initial={{ opacity: 0, y: -30 }}
           animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
         >
-          <h2 className="font-display text-4xl font-bold gold-text mb-2">
-            Booster Pack Hall
+          <h2 className="title-epic text-3xl sm:text-5xl gold-text animate-title-glow mb-2">
+            Pack Shop
           </h2>
-          <p className="text-gray-400">Choose a set and rip open some packs</p>
+          <p className="text-gold-200/40 font-display text-xs uppercase tracking-[0.3em]">
+            Choose your expansion
+          </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
-          <StatCard label="Currency" value={stats?.currency ?? 0} icon="✦" delay={0} />
-          <StatCard label="Packs Owned" value={stats?.total_packs_owned ?? 0} icon="📦" delay={0.1} />
-          <StatCard label="Total Cards" value={stats?.total_cards ?? 0} icon="🃏" delay={0.2} />
-          <StatCard
-            label="Unique Cards"
-            value={stats?.unique_cards ?? 0}
-            icon="⭐"
-            delay={0.3}
-          />
+        {/* Resource orbs */}
+        <div className="flex justify-center gap-8 sm:gap-12 mb-10">
+          <ResourceOrb label="Gold" value={stats?.currency ?? 0} icon="🪙" color="gold" delay={0} />
+          <ResourceOrb label="Packs" value={stats?.total_packs_owned ?? 0} icon="📦" color="blue" delay={0.1} />
+          <ResourceOrb label="Cards" value={stats?.total_cards ?? 0} icon="🃏" color="green" delay={0.2} />
+          <ResourceOrb label="Unique" value={stats?.unique_cards ?? 0} icon="✦" color="purple" delay={0.3} />
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {sets.map((set) => (
-            <SetCard
+        {/* Set portals */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {sets.map((set, i) => (
+            <motion.div
               key={set.id}
-              set={set}
-              onBuyPack={handleBuyPack}
-              buying={buyingSetId === set.id}
-            />
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 + i * 0.15 }}
+            >
+              <SetCard
+                set={set}
+                onBuyPack={handleBuyPack}
+                buying={buyingSetId === set.id}
+              />
+            </motion.div>
           ))}
         </div>
       </div>
