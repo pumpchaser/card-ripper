@@ -1,0 +1,19 @@
+{
+  "packName": "Crystal Depths Booster",
+  "slots": [
+    { "rarity": "Common", "count": 5 },
+    { "rarity": "Uncommon", "count": 3 },
+    { "rarity": "Reverse", "count": 1 },
+    {
+      "rarity": "Rare Slot",
+      "count": 1,
+      "table": {
+        "Rare": 80,
+        "Holo": 13,
+        "Ultra Rare": 5,
+        "Secret Rare": 1.5,
+        "God Rare": 0.5
+      }
+    }
+  ]
+}

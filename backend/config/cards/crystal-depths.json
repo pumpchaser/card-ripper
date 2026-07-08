@@ -1,0 +1,26 @@
+{
+  "setName": "Crystal Depths",
+  "description": "Dive into luminous caverns filled with gem-infused creatures and ancient relics.",
+  "artworkUrl": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=800",
+  "packPrice": 120,
+  "cards": [
+    {"name": "Quartz Crab", "number": "001/150", "rarity": "Common", "type": "Creature", "image": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400", "pullWeight": 1.0, "tags": ["crustacean"]},
+    {"name": "Glow Spore", "number": "002/150", "rarity": "Common", "type": "Creature", "image": "https://images.unsplash.com/photo-1509245077815-9a5068371f9f?w=400", "pullWeight": 1.0, "tags": ["fungus"]},
+    {"name": "Cave Echo", "number": "003/150", "rarity": "Common", "type": "Spell", "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400", "pullWeight": 1.0, "tags": ["sound"]},
+    {"name": "Shard Pickaxe", "number": "004/150", "rarity": "Common", "type": "Artifact", "image": "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400", "pullWeight": 1.0, "tags": ["tool"]},
+    {"name": "Tunnel Rat", "number": "005/150", "rarity": "Common", "type": "Creature", "image": "https://images.unsplash.com/photo-1551269901-5c7e75aa56df?w=400", "pullWeight": 1.0, "tags": ["beast"]},
+    {"name": "Prism Dust", "number": "006/150", "rarity": "Common", "type": "Spell", "image": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400", "pullWeight": 1.0, "tags": ["dust"]},
+    {"name": "Geode Hatchling", "number": "007/150", "rarity": "Common", "type": "Creature", "image": "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400", "pullWeight": 1.0, "tags": ["rock"]},
+    {"name": "Crystal Bloom", "number": "008/150", "rarity": "Common", "type": "Spell", "image": "https://images.unsplash.com/photo-1509245077815-9a5068371f9f?w=400", "pullWeight": 1.0, "tags": ["nature"]},
+    {"name": "Depths Lantern", "number": "009/150", "rarity": "Uncommon", "type": "Artifact", "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400", "pullWeight": 1.0, "tags": ["light"]},
+    {"name": "Sapphire Serpent", "number": "010/150", "rarity": "Uncommon", "type": "Creature", "image": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400", "pullWeight": 1.0, "tags": ["serpent"]},
+    {"name": "Echo Miner", "number": "011/150", "rarity": "Uncommon", "type": "Creature", "image": "https://images.unsplash.com/photo-1551269901-5c7e75aa56df?w=400", "pullWeight": 1.0, "tags": ["dwarf"]},
+    {"name": "Reverse Quartz Crab", "number": "012/150", "rarity": "Reverse", "type": "Creature", "image": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=400", "foilType": "reverse", "pullWeight": 1.0, "tags": ["reverse"]},
+    {"name": "Reverse Glow Spore", "number": "013/150", "rarity": "Reverse", "type": "Creature", "image": "https://images.unsplash.com/photo-1509245077815-9a5068371f9f?w=400", "foilType": "reverse", "pullWeight": 1.0, "tags": ["reverse"]},
+    {"name": "Amethyst Golem", "number": "014/150", "rarity": "Rare", "type": "Creature", "image": "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=400", "pullWeight": 1.0, "tags": ["golem"]},
+    {"name": "Holo Tidecaller", "number": "015/150", "rarity": "Holo", "type": "Creature", "image": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400", "foilType": "holo", "pullWeight": 0.8, "tags": ["mage"]},
+    {"name": "Diamond Leviathan", "number": "100/150", "rarity": "Ultra Rare", "type": "Creature", "image": "https://images.unsplash.com/photo-1578632767115-351597cf2477?w=400", "foilType": "ultra", "pullWeight": 0.5, "tags": ["leviathan"]},
+    {"name": "Heart of the Cavern", "number": "149/150", "rarity": "Secret Rare", "type": "Artifact", "image": "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=400", "foilType": "secret", "pullWeight": 0.25, "tags": ["relic"]},
+    {"name": "Eternal Prism", "number": "150/150", "rarity": "God Rare", "type": "Creature", "image": "https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=400", "foilType": "god", "pullWeight": 0.1, "tags": ["god"]}
+  ]
+}
